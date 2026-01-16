@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Auto Part Verification System</title>
+
+    <!-- Camera Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>AI-Based Barcode & QR Code Verification</h1>
+    <p>Check whether an automobile spare part is genuine or fake</p>
+
+    <!-- Manual Barcode Input -->
+    <div class="container">
+        <input 
+            type="text" 
+            id="barcodeInput" 
+            placeholder="Enter Barcode Number"
+        >
+        <br><br>
+        <button onclick="verifyPart()">Verify Part</button>
+    </div>
+
+    <hr>
+
+    <!-- Camera Scanner -->
+    <h2>Scan Barcode / QR Code</h2>
+
+    <div id="reader" style="width:300px; margin:auto;"></div>
+
+    <p>
+        <strong>Scanned Code:</strong>
+        <span id="scannedCode">None</span>
+    </p>
+
+    <button onclick="startScanner()">Start Camera</button>
+    <button onclick="stopScanner()">Stop Camera</button>
+
+    <div id="result"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

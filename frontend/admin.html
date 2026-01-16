@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Admin Dashboard</h1>
+<p>Add / Manage Automobile Spare Parts</p>
+
+<div class="container">
+    <input type="text" id="barcode" placeholder="Barcode">
+    <input type="text" id="name" placeholder="Part Name">
+    <input type="text" id="brand" placeholder="Brand">
+    <button onclick="addPart()">Add Part</button>
+</div>
+
+<hr>
+
+<h2>All Parts</h2>
+<table border="1" width="80%" align="center">
+    <thead>
+        <tr>
+            <th>Barcode</th>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="partsTable"></tbody>
+</table>
+<hr>
+
+
+
+
+<h2>Scan History</h2>
+
+<table border="1" width="80%" align="center">
+    <thead>
+        <tr>
+            <th>Barcode</th>
+            <th>Result</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+    <tbody id="historyTable"></tbody>
+</table>
+
+
+<script src="script.js"></script>
+</body>
+</html>
