@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Camera Barcode Scan</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link rel="icon" href="image.jpeg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="manual-bg">
+
+<div class="back-home" onclick="goHome()">← Back to Home</div>
+
+<div class="manual-container">
+    <h1>Scan Barcode / QR Code</h1>
+    <p class="subtitle">Use your camera to scan a barcode or QR code</p>
+
+    <div class="camera-box" style="position: relative;">
+        <div id="camera-reader" style="width:260px; height:260px; margin:auto;"></div>
+        <p id="cameraText" class="box-text" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);">
+            Camera preview will appear here
+        </p>
+    </div>
+
+    <button class="primary-btn" onclick="startScanner()">Start Camera</button>
+    <button class="primary-btn" onclick="stopScanner()">Stop Camera</button>
+
+    <div id="scanResult" style="margin-top:15px; font-size:18px;"></div>
+</div>
+
+<script>
+let html5QrCode = null;
+
+function goHome() {
+    window.location.href = "dashboard.html";
+}
+
+function startScanner() {
+    const resultDiv = document.getElementById("scanResult");
+    const cameraText = document.getElementById("cameraText");
+
+    if (html5QrCode) {
+        html5QrCode.stop().catch(()=>{}).then(()=> html5QrCode.clear());
+    }
+
+    html5QrCode = new Html5Qrcode("camera-reader");
+    cameraText.style.display = "none";
+
+    html5QrCode.start(
+        { facingMode: "environment" },
+        {
+            fps: 10,
+            qrbox: 250,
+            // **Scan QR code + multiple barcodes**
+            formatsToSupport: [
+                Html5QrcodeSupportedFormats.QR_CODE,
+                Html5QrcodeSupportedFormats.CODE_128,
+                Html5QrcodeSupportedFormats.CODE_39,
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.ITF,
+                Html5QrcodeSupportedFormats.CODABAR
+            ]
+        },
+        (decodedText, decodedResult) => {
+            // ✅ Stop after first scan to avoid duplicate reads
+            html5QrCode.stop().then(() => html5QrCode.clear()).catch(()=>{});
+            html5QrCode = null;
+            cameraText.style.display = "block";
+
+            resultDiv.innerHTML = `🔄 Verifying scanned code: ${decodedText}`;
+            resultDiv.style.color = "white";
+
+            fetch("http://127.0.0.1:5000/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ barcode: decodedText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // ✅ FULL PRODUCT DETAILS
+                resultDiv.innerHTML = `
+                    <div style="text-align:left;">
+                        <h3>Product Details</h3>
+                        <p><b>Product Name:</b> ${data.product_name}</p>
+                        <p><b>Part ID:</b> ${data.part_id}</p>
+                        <p><b>Manufacturer:</b> ${data.manufacturer}</p>
+                        <p><b>Batch No:</b> ${data.batch_no}</p>
+                        <p><b>Manufacture Date:</b> ${data.manufacture_date}</p>
+                        <p><b>Status:</b> ${data.status}</p>
+                        <p><b>Scan Count:</b> ${data.scan_count}</p>
+                    </div>
+                `;
+
+                if (data.status.toLowerCase().includes("genuine"))
+                    resultDiv.style.color = "lightgreen";
+                else if (data.status.toLowerCase().includes("defective"))
+                    resultDiv.style.color = "orange";
+                else
+                    resultDiv.style.color = "red";
+            })
+            .catch(err => {
+                resultDiv.innerHTML = "❌ Error connecting to backend";
+                resultDiv.style.color = "red";
+            });
+        },
+        (errorMessage) => {
+            // Ignore scanning errors (like 3D packaging glare)
+        }
+    ).catch(err => {
+        resultDiv.innerHTML = "❌ Camera permission denied or not available";
+        resultDiv.style.color = "red";
+        console.error(err);
+    });
+}
+
+function stopScanner() {
+    const cameraText = document.getElementById("cameraText");
+    if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+            html5QrCode.clear();
+            html5QrCode = null;
+            cameraText.style.display = "block";
+        }).catch(() => {
+            html5QrCode = null;
+            cameraText.style.display = "block";
+        });
+    } else {
+        cameraText.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>

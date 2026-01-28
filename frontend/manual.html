@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual Barcode Verification</title>
+    <link rel="icon" href="image.jpeg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="manual-bg">
+
+<div class="back-home" onclick="goHome()">← Back to Home</div>
+
+<div class="manual-container">
+    <h1>Manual Verification</h1>
+    <p class="subtitle">Enter barcode number below</p>
+
+    <input type="text" id="manualBarcodeInput" class="barcode-input"
+           placeholder="Enter barcode number here">
+
+    <button class="primary-btn" onclick="verifyBarcode()">Verify Product</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function goHome() {
+    window.location.href = "dashboard.html";
+}
+
+function verifyBarcode() {
+    const code = document.getElementById("manualBarcodeInput").value.trim();
+    const resultDiv = document.getElementById("result");
+
+    if (!code) {
+        resultDiv.innerHTML = "⚠ Please enter a barcode number";
+        resultDiv.style.color = "orange";
+        return;
+    }
+
+    resultDiv.innerHTML = "🔄 Verifying...";
+    resultDiv.style.color = "white";
+
+    fetch("http://127.0.0.1:5000/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ barcode: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+        resultDiv.innerHTML = `
+            <div style="text-align:left;">
+                <h3>Product Details</h3>
+                <p><b>Product Name:</b> ${data.product_name}</p>
+                <p><b>Part ID:</b> ${data.part_id}</p>
+                <p><b>Manufacturer:</b> ${data.manufacturer}</p>
+                <p><b>Batch No:</b> ${data.batch_no}</p>
+                <p><b>Manufacture Date:</b> ${data.manufacture_date}</p>
+                <p><b>Status:</b> ${data.status}</p>
+                <p><b>Scan Count:</b> ${data.scan_count}</p>
+            </div>
+        `;
+
+        if (data.status.toLowerCase().includes("genuine"))
+            resultDiv.style.color = "lightgreen";
+        else if (data.status.toLowerCase().includes("defective"))
+            resultDiv.style.color = "orange";
+        else
+            resultDiv.style.color = "red";
+    })
+    .catch(err => {
+        resultDiv.innerHTML = "❌ Error connecting to backend";
+        resultDiv.style.color = "red";
+    });
+}
+</script>
+
+</body>
+</html>

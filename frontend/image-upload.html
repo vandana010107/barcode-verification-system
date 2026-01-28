@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Image Upload Verification</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://unpkg.com/quagga@0.12.1/dist/quagga.min.js"></script>
+    <link rel="icon" href="image.jpeg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="manual-bg">
+
+<div class="back-home" onclick="goHome()">← Back to Home</div>
+
+<div class="manual-container">
+    <h1>Image-Based Verification</h1>
+    <p class="subtitle">Upload barcode or QR code image</p>
+
+    <input type="file" id="imageInput" accept="image/*" hidden>
+
+    <div class="upload-box" onclick="openFile()">
+        <img id="previewImage" style="display:none;">
+        <div id="uploadContent">
+            <div class="upload-icon">🖼️</div>
+            <p>Click to upload image<br><span>JPG / PNG</span></p>
+        </div>
+    </div>
+
+    <button class="primary-btn" onclick="scanImage()">Scan & Verify</button>
+    <div id="result"></div>
+</div>
+
+<div id="image-reader" style="display:none;"></div>
+
+<script>
+let selectedFile = null;
+const qrScanner = new Html5Qrcode("image-reader");
+
+function goHome() {
+    window.location.href = "dashboard.html";
+}
+
+function openFile() {
+    document.getElementById("imageInput").click();
+}
+
+document.getElementById("imageInput").onchange = e => {
+    selectedFile = e.target.files[0];
+    if (!selectedFile) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        previewImage.src = reader.result;
+        previewImage.style.display = "block";
+        uploadContent.style.display = "none";
+    };
+    reader.readAsDataURL(selectedFile);
+};
+
+function scanImage() {
+    const resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = "🔄 Scanning...";
+    resultDiv.style.color = "white";
+
+    // TRY QR FIRST
+    qrScanner.scanFile(selectedFile, true)
+        .then(text => verify(text))
+        .catch(() => {
+            // TRY BARCODE
+            Quagga.decodeSingle({
+                src: URL.createObjectURL(selectedFile),
+                decoder: { readers: ["code_128_reader","ean_reader","ean_8_reader"] }
+            }, data => {
+                if (data && data.codeResult) {
+                    verify(data.codeResult.code);
+                } else {
+                    resultDiv.innerHTML = "❌ Unable to scan image";
+                    resultDiv.style.color = "red";
+                }
+            });
+        });
+}
+
+// ✅ Verification function showing full product details
+function verify(code) {
+    fetch("http://127.0.0.1:5000/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ barcode: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = `
+            <div style="text-align:left;">
+                <h3>Product Details</h3>
+                <p><b>Product Name:</b> ${data.product_name}</p>
+                <p><b>Part ID:</b> ${data.part_id}</p>
+                <p><b>Manufacturer:</b> ${data.manufacturer}</p>
+                <p><b>Batch No:</b> ${data.batch_no}</p>
+                <p><b>Manufacture Date:</b> ${data.manufacture_date}</p>
+                <p><b>Status:</b> ${data.status}</p>
+                <p><b>Scan Count:</b> ${data.scan_count}</p>
+            </div>
+        `;
+
+        if (data.status.toLowerCase().includes("genuine"))
+            resultDiv.style.color = "lightgreen";
+        else if (data.status.toLowerCase().includes("defective"))
+            resultDiv.style.color = "orange";
+        else
+            resultDiv.style.color = "red";
+    })
+    .catch(err => {
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "❌ Error connecting to backend";
+        resultDiv.style.color = "red";
+    });
+}
+</script>
+
+</body>
+</html>

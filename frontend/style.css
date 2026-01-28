@@ -1,49 +1,223 @@
+/* ---------- Google Fonts ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+/* ---------- Global ---------- */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f2f6ff;
+    margin: 0;
+    font-family: 'Roboto', Arial, sans-serif;
+    background: linear-gradient(135deg, #0a1a3a, #0b3c8c);
+    color: #ffffff;
     text-align: center;
-    padding-top: 60px;
+    min-height: 100vh;
+    transition: background 0.5s ease;
 }
 
-h1 {
-    color: #1a237e;
+body:hover {
+    background: linear-gradient(135deg, #0f1f4a, #0d3f9c);
 }
 
-p {
-    color: #444;
-}
-
-.container {
-    background: white;
-    width: 350px;
-    margin: auto;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-}
-
-input {
-    width: 90%;
-    padding: 10px;
-    font-size: 16px;
-}
-
-button {
-    padding: 10px 20px;
-    font-size: 16px;
-    background-color: #1a73e8;
-    color: white;
-    border: none;
-    border-radius: 4px;
+/* ---------- Back Button ---------- */
+.back-home {
+    position: absolute;
+    top: 20px;
+    left: 30px;
     cursor: pointer;
+    font-size: 14px;
+    color: #7fb8ff;
+    font-weight: 500;
+    transition: color 0.3s ease;
 }
 
-button:hover {
-    background-color: #1558b0;
+.back-home:hover {
+    color: #a0d0ff;
+    text-decoration: underline;
 }
 
+/* ---------- Container ---------- */
+.manual-container {
+    width: 420px;
+    margin: 140px auto 40px auto;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    text-align: center;
+    animation: fadeIn 1s ease forwards;
+}
+
+.manual-container h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 25px;
+}
+
+/* ---------- Inputs & Barcode Box ---------- */
+.manual-container input,
+.manual-container select,
+.manual-container .barcode-input {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.2);
+    color: #fff; /* Text in white */
+    outline: none;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.manual-container input::placeholder,
+.manual-container select::placeholder {
+    color: #ffffff;
+    opacity: 0.8;
+}
+
+.manual-container .barcode-input {
+    /* Matches the size of Verify Product button */
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    margin-bottom: 20px;
+    
+}
+
+/* Focus Effect */
+.manual-container input:focus,
+.manual-container select:focus,
+.manual-container .barcode-input:focus {
+    background: rgba(255,255,255,0.35);
+    transform: scale(1.02);
+}
+
+/* ---------- Buttons ---------- */
+.manual-container button,
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #1e88ff, #6ab7ff);
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-weight: 500;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.manual-container button:hover,
+.primary-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    background: linear-gradient(135deg, #1565c0, #4dabf5);
+}
+
+/* ---------- Result ---------- */
 #result {
     margin-top: 25px;
     font-size: 18px;
     font-weight: bold;
+}
+
+/* ---------- Camera Box ---------- */
+.camera-box {
+    width: 100%;
+    max-width: 400px;
+    height: 300px;
+    margin: 0 auto 20px auto;
+    border: 2px dashed rgba(255,255,255,0.5);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255,255,255,0.05);
+    position: relative;
+    transition: border 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.camera-box:hover {
+    border-color: #6ab7ff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    transform: scale(1.02);
+}
+
+.box-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+}
+
+/* ---------- Upload Box ---------- */
+.upload-box {
+    border: 2px dashed rgba(255,255,255,0.5);
+    border-radius: 15px;
+    padding: 30px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease, transform 0.3s ease;
+    position: relative;
+}
+
+.upload-box:hover {
+    border-color: #6ab7ff;
+    background-color: rgba(255,255,255,0.1);
+    transform: scale(1.02);
+}
+
+.upload-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+    animation: bounce 1.2s infinite;
+}
+
+.upload-box span {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#previewImage {
+    max-width: 90%;
+    max-height: 180px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease;
+}
+
+#previewImage:hover {
+    transform: scale(1.03);
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width: 1024px) {
+    .manual-container {
+        width: 90%;
+        margin-top: 100px;
+    }
 }
